@@ -1,0 +1,157 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#0e4c40"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Wortbild · Alemão</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#183932;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:680px;margin:auto;padding:calc(15px + env(safe-area-inset-top)) 16px 108px}header,section,.row,nav,.play{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:15px}strong{font-size:23px;letter-spacing:-1px}header strong:before{content:"";display:inline-block;margin-right:8px;width:18px;height:18px;vertical-align:-1px;border-radius:50%;background:linear-gradient(#202422 33%,#cb513b 33% 66%,#efb942 66%)}small,.sub{font-size:13px;color:#526b64;line-height:1.4}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d7dfd7;background:#fff;border-radius:12px;padding:10px;min-width:0;cursor:pointer}button,select{font-size:14px;font-weight:600;min-height:40px}button:disabled{opacity:.4}button:active{transform:scale(.97)}.on,.primary{color:white;background:#135846;border-color:#135846}button.mark{background:#ffdf9a;border-color:#f3c565;color:#573500}section>*{flex:1}section{margin:12px 0}nav{position:fixed;bottom:0;background:#fff;left:0;right:0;justify-content:center;border-top:1px solid #ddd;padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:2px;z-index:4}nav button{max-width:154px;flex:1;border:none;color:#587069;font-size:12px;padding:7px 2px}nav b{font-size:20px;display:block;margin-bottom:3px}nav .on{background:#e2efe6;color:#10513e}article{border-radius:22px;background:white;overflow:hidden;box-shadow:0 3px 16px #2444380b;border:1px solid #e6e7df;text-align:center}figure{margin:0;background:#e7e9e2;position:relative}figure img{width:100%;height:clamp(148px,30vh,335px);object-fit:contain;display:block}figure button{position:absolute;right:10px;top:10px;border-radius:50%;width:42px;font-size:20px;padding:0}h1{font:600 clamp(24px,5vw,32px)/1.16 Georgia,serif;margin:8px 0 12px;overflow-wrap:anywhere}h2{font-size:20px;margin:20px 0 8px}p{line-height:1.45;margin:6px 0}.pad{padding:14px}.row{justify-content:space-between;flex-wrap:wrap}.play{justify-content:center;margin:10px 0}.play button{flex:1}.play .primary{flex:2}progress{width:100%;height:6px;accent-color:#16735c;display:block;margin:8px 0 14px}.item{display:block;width:100%;margin:7px 0;text-align:left;padding:13px;font-size:15px}.item small{display:block}.on small{color:#ebf6ed}input[type=range]{accent-color:#135846;width:100%;padding:0}dialog{width:min(94%,470px);border:0;border-radius:18px;color:inherit}dialog::backdrop{background:#122e2866}dialog input,dialog textarea,dialog select{width:100%;margin:5px 0 12px}#note{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#183932;color:white;padding:12px 16px;border-radius:15px;z-index:10}label{font-size:14px}#box{overflow-wrap:anywhere}.tab{display:flex;gap:6px;overflow:auto}.tab>*{white-space:nowrap}#player{position:sticky;top:0;background:#f6f5ef;padding:5px 0;z-index:1}summary{cursor:pointer}details{margin:12px 0}audio{width:100%}.muted{background:#eaf1e9;border:none}#photo{touch-action:pan-y}
+</style>
+<main><header><strong>Wortbild</strong><small id="stat"></small></header><div id="box"></div></main>
+<nav id="nav"></nav><dialog id="dlg"></dialog><div id="note" hidden></div><input id="files" type=file accept=".zip,.mp3,.m4a,.json,.png,.jpg,.jpeg" multiple hidden><audio id="sound" playsinline></audio>
+<script>
+const DATA={c:[],a:[]}, $=s=>document.getElementById(s), audio=$('sound'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), day=()=>new Date().toLocaleDateString('sv-SE'), fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let state={unit:1,lesson:1,idx:{},learn:{},today:{},edit:{},lists:{Favoritos:[]},rate:1,voice:.85,show:true,done:{},marks:{},pos:{},...load()}, unit=DATA,tab=0,deck=[],at=0,token=0,track=0,mode='lesson',list='Favoritos',A=null,B=null,loop=false,unitDB,url,trackKey='',pending=false,seq=false;
+function load(){try{return JSON.parse(window.savedProgress||localStorage.wortbild||'{}')}catch{return {}}}
+function save(){try{let data=JSON.stringify(state);if(window.webkit?.messageHandlers?.progress)window.webkit.messageHandlers.progress.postMessage(data);else localStorage.wortbild=data}catch{msg('Não foi possível guardar o progresso. Confira o espaço livre.')}}
+function msg(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(msg.t);msg.t=setTimeout(()=>$('note').hidden=true,3800)}
+const lines=['Primeiras palavras','Itens do cotidiano','Cores e tamanhos','Vestuário e quantidades'], key=()=>state.unit+'-'+state.lesson, cards=()=>unit.c.filter(c=>c.l===state.lesson), all=()=>unit.c.map(c=>({...c,...state.edit[c.id]})), tracks=()=>unit.a.filter(t=>t.l===state.lesson||!t.l&&state.lesson===1);
+function stop(){token++;seq=false;window.speechSynthesis?.cancel();audio.pause();if($('auto'))$('auto').textContent='Sequência'}
+function openTab(n){if(pending&&n!==4)return;stop();tab=n;mode='lesson';render()}
+function render(){
+ $('stat').textContent='Hoje · '+(state.today[day()]||[]).length+' cartões';
+ $('nav').innerHTML=['Estudo','Áudios','Playlists','Revisão','Unidades'].map((t,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="openTab('+i+')"><b>'+['▤','♫','☆','↻','▦'][i]+'</b>'+t+'</button>').join('');
+ let h='<div class="row"><button class="muted" onclick="openTab(4)">Unidade '+String(state.unit).padStart(2,'0')+' ▾</button><small>Alemão · Deutsch</small></div>';
+ if(tab<2&&mode==='lesson')h+='<section>'+[1,2,3,4].map(i=>'<button onclick="lesson('+i+')" class="'+(i===state.lesson?'on':'')+'">Lição '+i+'</button>').join('')+'</section>';
+ $('box').innerHTML=h+'<div id="view"></div>';
+ if(tab===0){deck=all().filter(c=>c.l===state.lesson);at=Math.min(state.idx[key()]||0,Math.max(deck.length-1,0));draw()}
+ if(tab===1)player();if(tab===2)lists();if(tab===3)review();if(tab===4)library()
+}
+function lesson(n){stop();state.lesson=n;track=0;save();render()}
+function draw(){
+ let c=deck[at];if(!c){$('view').innerHTML='<p>Sem cartões nesta seleção.</p><button onclick="openTab(4)">Abrir unidades</button>';return}
+ let title=mode==='lesson'?(state.unit===1?lines[c.l-1]:'Lição '+c.l):mode==='review'?'Revisão':esc(list);
+ let star=state.lists.Favoritos.includes(c.id);
+ $('view').innerHTML=`<div class="row"><b>${title}</b><small>${at+1} / ${deck.length}</small></div><progress value="${at+1}" max="${deck.length}"></progress>
+ <article><figure><img alt="Cartão da lição" id="photo"><button aria-label="Favoritar" class="${star?'mark':''}" onclick="favorite()">${star?'★':'☆'}</button></figure>
+ <div class="pad">${state.cues?.[c.id]?'<button onclick="hearCue()">▶ Trecho original</button>':''}<h1 lang="de">${esc(c.de||'Adicionar alemão')}</h1>
+ <button class="muted" onclick="flip()">${state.show?'Ocultar tradução':'Ver tradução'}</button>
+ ${state.show?'<p>'+esc(c.pt)+'</p><small>'+esc(c.en)+'</small>':''}
+ <div class="play"><button onclick="step(-1)" aria-label="Anterior">←</button><button class="primary" onclick="say()">▶ Ouvir</button><button onclick="step(1)" aria-label="Seguinte">→</button></div>
+ <div class="row">${speed('voice')}<button onclick="repeatWord()" id="auto">${seq?'Parar':'Sequência'}</button><button onclick="editCard()">Editar</button><button onclick="addList()">+ Lista</button></div></div></article>
+ <section><button onclick="grade(0)">Rever amanhã</button><button class="primary" onclick="grade(1)">Lembrei ✓</button></section>
+ ${mode==='list'?'<button onclick="removeFromList()">Retirar desta lista</button> ':''}<small>Voz alemã do aparelho. Para ouvir as gravações do curso, abra Áudios.</small>`;
+ let img=$('photo');if(draw.url)URL.revokeObjectURL(draw.url);img.src=typeof c.img==='string'?c.img:(draw.url=URL.createObjectURL(c.img));
+ let x;img.ontouchstart=e=>x=e.touches[0].clientX;img.ontouchend=e=>{let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>55)step(d<0?1:-1)}
+}
+function speed(k){return '<select aria-label="Velocidade" onchange="state.'+k+'=+this.value;save();audio.playbackRate=state.rate">'+[.5,.65,.75,.85,1,1.15,1.25,1.5,1.75,2].map(v=>'<option '+(v===state[k]?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')+'</select>'}
+function flip(){state.show=!state.show;save();draw()}
+function step(d,auto=false){if(!auto)stop();at=(at+d+deck.length)%deck.length;if(mode==='lesson'){state.idx[key()]=at;save()}draw()}
+function say(auto=false){if(!auto)stop();let c=deck[at];if(!c.de||!window.speechSynthesis){stop();msg('Adicione texto e uma voz alemã ao aparelho.');return}
+ let u=new SpeechSynthesisUtterance(c.de),id=token;u.lang='de-DE';u.rate=state.voice;let vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.startsWith('de')&&v.localService);if(v)u.voice=v;else if(!navigator.onLine){stop();msg('Instale uma voz alemã local para ouvir offline.');return}
+ u.onerror=()=>{if(id===token){stop();msg('Confira a voz alemã instalada.')}};
+ u.onend=()=>{if(auto&&id===token)setTimeout(()=>{if(id!==token)return;if(at===deck.length-1){stop();return}step(1,true);say(true)},1100)};speechSynthesis.speak(u)}
+function repeatWord(){if(seq)return stop();stop();seq=true;$('auto').textContent='Parar';say(true)}
+function grade(ok){stop();let id=deck[at].id,r=state.learn[id]||{n:0},n=ok?Math.min(r.n+1,5):0,d=new Date();d.setDate(d.getDate()+[1,2,4,8,16,30][n]);state.learn[id]={n,due:d.toLocaleDateString('sv-SE')};let a=state.today[day()]??=[];if(!a.includes(id))a.push(id);$('stat').textContent='Hoje · '+a.length+' cartões';save();if(mode==='review'){deck.splice(at,1);if(!deck.length)return review();at%=deck.length;draw()}else step(1)}
+function review(){mode='review';deck=all().filter(c=>state.learn[c.id]?.due<=day());at=0;if(deck.length)return draw();let next=all().map(c=>state.learn[c.id]?.due).filter(Boolean).sort()[0];$('view').innerHTML='<h2>Revisão em dia</h2><p>'+(next?'Próxima revisão em '+next.split('-').reverse().join('/'):'Avalie os cartões em Estudo para programar as revisões.')+'</p>'}
+function favorite(){let a=state.lists.Favoritos,id=deck[at].id;if(a.includes(id))a.splice(a.indexOf(id),1);else a.push(id);save();draw()}
+function modal(h){$('dlg').innerHTML=h+'<section><button onclick="this.closest(&quot;dialog&quot;).close()">Cancelar</button><button class="primary" id="ok">Salvar</button></section>';$('dlg').showModal()}
+function removeFromList(){stop();let id=deck[at].id;state.lists[list]=state.lists[list].filter(x=>x!==id);save();deck.splice(at,1);if(deck.length){at%=deck.length;draw()}else lists()}
+function editCard(){stop();let c=deck[at];modal('<h2>Editar cartão</h2>'+['Alemão','Português','Inglês'].map((t,i)=>'<label>'+t+'<textarea id="e'+i+'">'+esc(c[['de','pt','en'][i]])+'</textarea></label>').join(''));$('ok').onclick=()=>{let v={de:$('e0').value.trim(),pt:$('e1').value.trim(),en:$('e2').value.trim()};state.edit[c.id]=v;Object.assign(c,v);save();$('dlg').close();draw()}}
+function addList(){modal('<h2>Adicionar à playlist</h2><select id="dest">'+Object.keys(state.lists).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><input id="newlist" placeholder="Ou crie uma lista">');$('ok').onclick=()=>{let n=$('newlist').value.trim()||$('dest').value;if(!Object.hasOwn(state.lists,n))Object.defineProperty(state.lists,n,{value:[],enumerable:true,configurable:true,writable:true});let a=state.lists[n],id=deck[at].id;if(!a.includes(id))a.push(id);save();$('dlg').close();draw();msg('Salvo em '+n)}}
+function lists(){let names=Object.keys(state.lists);$('view').innerHTML='<h2>Minhas playlists</h2><small>Cartões da unidade atual</small>'+names.map((n,i)=>'<button class="item" id="list'+i+'">'+esc(n)+' · '+unit.c.filter(c=>state.lists[n].includes(c.id)).length+'</button>').join('');names.forEach((n,i)=>$('list'+i).onclick=()=>{list=n;mode='list';deck=state.lists[n].map(id=>all().find(c=>c.id===id)).filter(Boolean);at=0;draw()})}
+function player(run=false){
+ let ts=tracks();if(!ts.length){$('view').innerHTML='<p>Importe o áudio desta lição em Unidades.</p>';return}
+ if(track>=ts.length)track=0;let t=ts[track],id=state.unit+'-'+t.name;
+ $('view').innerHTML=`<div id="player"><article class="pad"><small>Faixa ${track+1} de ${ts.length}</small><h1>${esc(t.title)}</h1><input aria-label="Posição" type="range" id="seek" step=".05" min="0" value="0"><div class="row"><small id="clock">0:00</small>${speed('rate')}<small id="duration">–</small></div>
+ <div class="play"><button onclick="jump(-5)">−5 s</button><button class="primary" id="play" onclick="toggle()">▶ Ouvir</button><button onclick="jump(5)">+5 s</button></div>
+ <div class="row"><button id="a" onclick="markA()">Início A</button><button id="b" onclick="markB()">Fim B</button><button id="loop" onclick="cycle()">Repetir</button><button aria-label="Limpar trecho" onclick="clearAB()">✕</button></div>
+ <p><small>Marque A e depois B para repetir um trecho.</small></p>
+ <details><summary>Associar trecho a um cartão</summary><p><select id="cue" style="width:100%">${all().filter(c=>c.l===state.lesson).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.de||c.id)+'</option>').join('')}</select></p><button onclick="linkCue()">Salvar trecho</button></details></article></div>
+ ${ts.map((v,i)=>'<button class="item '+(i===track?'on':'')+'" onclick="chooseTrack('+i+')">'+(state.done[state.unit+'-'+v.name]?'✓ ':'')+esc(v.title)+'<small>'+esc(v.name)+'</small></button>').join('')}`;
+ $('seek').oninput=e=>{audio.currentTime=+e.target.value};
+ if(id!==trackKey){audio.pause();trackKey=id;if(url)URL.revokeObjectURL(url);audio.src=typeof t.src==='string'?t.src:(url=URL.createObjectURL(t.src));audio.defaultPlaybackRate=audio.playbackRate=state.rate;let mark=state.marks[id]||[];A=mark[0]??null;B=mark[1]??null;loop=false;audio.onloadedmetadata=()=>{if(!run&&state.pos[id]&&state.pos[id]<audio.duration-1)audio.currentTime=state.pos[id];tick()}}
+ displayAB();tick();if(run)start()
+}
+function chooseTrack(i){stop();track=i;player(true)}
+function start(){audio.playbackRate=state.rate;audio.play().catch(()=>msg('Toque em Ouvir para iniciar o áudio.'))}
+function toggle(){if(audio.paused){if(loop&&B!=null&&(audio.currentTime>=B||audio.currentTime<A))audio.currentTime=A;start()}else audio.pause()}
+function jump(n){audio.currentTime=Math.max(0,Math.min(audio.duration||0,audio.currentTime+n))}
+function displayAB(){if(!$('a'))return;$('a').textContent=A==null?'Início A':'A '+fmt(A);$('b').textContent=B==null?'Fim B':'B '+fmt(B);$('loop').className=loop?'mark':'';$('loop').textContent=loop?(B==null?'↻ Faixa':'↻ A–B'):'Repetir'}
+function markA(){A=audio.currentTime;B=null;loop=false;displayAB()}
+function markB(){if(A==null||audio.currentTime<=A+.25)return msg('Marque o início antes do fim.');B=audio.currentTime;state.marks[trackKey]=[A,B];save();loop=true;audio.currentTime=A;displayAB();start()}
+function cycle(){loop=!loop;displayAB();if(loop){if(B!=null)audio.currentTime=A;start()}}
+function clearAB(){A=B=null;loop=false;delete state.marks[trackKey];save();displayAB()}
+function linkCue(){if(B==null||!$('cue').value)return msg('Selecione um trecho A–B e um cartão.');(state.cues??={})[$('cue').value]={trackKey,A,B};save();msg('Trecho associado ao cartão.')}
+function hearCue(){stop();let c=deck[at],cue=state.cues[c.id],t=unit.a.find(x=>state.unit+'-'+x.name===cue.trackKey);if(!t)return msg('Faixa indisponível.');trackKey='';if(url)URL.revokeObjectURL(url);audio.src=typeof t.src==='string'?t.src:(url=URL.createObjectURL(t.src));let id=token;audio.onloadedmetadata=()=>{if(id===token)audio.currentTime=cue.A};B=cue.B;loop=false;start()}
+function tick(){if(!trackKey){if(B!=null&&audio.currentTime>=B)audio.pause();return}
+ if(loop&&B!=null&&audio.currentTime>=B)audio.currentTime=A;
+ if(!$('seek'))return;$('seek').max=audio.duration||1;$('seek').value=audio.currentTime;$('clock').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration||0);$('play').textContent=audio.paused?'▶ Ouvir':'Ⅱ Pausar'}
+audio.ontimeupdate=audio.onplay=tick;audio.onpause=()=>{if(trackKey&&audio.currentTime>0){state.pos[trackKey]=audio.currentTime;save()}tick()};
+audio.onended=()=>{if(!trackKey)return;if(loop){audio.currentTime=B==null?0:A;start();return}state.done[trackKey]=true;state.pos[trackKey]=0;save();if(tab===1){if(track+1<tracks().length)chooseTrack(track+1);else player()}};
+function db(){return unitDB??=new Promise((resolve,reject)=>{let req=indexedDB.open('Wortbild',1);req.onupgradeneeded=()=>req.result.createObjectStore('units');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function storeUnit(n,v){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('units',v?'readwrite':'readonly'),s=tx.objectStore('units'),q=v?s.put(v,n):s.get(n);tx.oncomplete=()=>resolve(q.result);tx.onabort=()=>reject(tx.error)})}
+async function pick(n){if(pending)return;try{unit=await storeUnit(n)||{a:[],c:[]}}catch{unit={a:[],c:[]};msg('Este navegador não disponibilizou o banco local.')};if(state.unit!==n)state.lesson=1;state.unit=n;track=0;trackKey='';save();openTab(unit.c.length?0:unit.a.length?1:4)}
+function importButton(){return '<button class="primary" style="width:100%;padding:14px" id="import" onclick="document.getElementById(&quot;files&quot;).click()" '+(pending?'disabled':'')+'>'+(pending?'Importando…':'Importar arquivos da unidade')+'</button><p id="status" class="sub" role="status"></p>'}
+function library(){
+ let n=Number(state.unit),empty=!unit.c.length&&!unit.a.length;
+ $('view').innerHTML=(empty?`<article class="pad" style="margin-top:16px;background:#114c40;color:white;text-align:left;padding:22px"><img src="icon.png" alt="" width="62" style="border-radius:16px"><h1>${n===1?'Hallo, willkommen!':'Unidade '+n}</h1><p style="line-height:1.5;margin-bottom:18px">${n===1?'Adicione a Unidade 1 para estudar com fotos, traduções e áudio.':'Importe as imagens e os áudios desta unidade.'}</p><div style="background:#f8f5ea;color:#153d32;border-radius:14px;padding:14px"><small>iPhone · Antes de importar</small><p style="font-size:14px;margin-bottom:12px">No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra o ícone Wortbild e escolha o ZIP sem descompactar.</p>${importButton()}</div></article>`:
+ '<h2>Unidade '+n+'</h2><p>'+unit.c.length+' cartões · '+unit.a.length+' áudios</p><p>'+unit.c.filter(c=>state.learn[c.id]).length+' cartões avaliados</p><section><button class="primary" onclick="openTab(0)">Estudar</button><button onclick="openTab(1)">Ouvir</button></section>'+importButton())+
+ '<p class="sub">A mídia fica neste aparelho. Mantenha os ZIPs originais.</p><p id="offline" class="sub" role="status">'+offlineStatus+'</p><h2>Meu curso</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'+Array.from({length:20},(_,i)=>'<button '+(pending?'disabled':'')+' class="'+(i+1===n?'on':state.units?.[i+1]?'muted':'')+'" onclick="pick('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div>'+
+ '<details><summary>Como estudar e importar</summary><p>Selecione uma unidade. Use o pacote Wortbild para carregar cartões prontos. Outros ZIPs podem conter pastas Lição 1 a 4 e faixas Lesson 1 a 4. Sem identificação, entra na lição 1. Imagens avulsas precisam de textos em Editar.</p><p>Arraste a foto para avançar. Em Áudios, marque A e B e vincule o trecho a um cartão. Para pronúncia sem internet, instale a voz alemã local. A revisão usa os cartões avaliados de cada unidade.</p><p>A cópia do progresso guarda anotações e listas, sem incluir mídias. Apagar os dados do app pode remover os arquivos.</p></details><section><button onclick="backup()">Exportar progresso</button><button onclick="document.getElementById(&quot;restore&quot;).click()">Restaurar</button></section><input id="restore" hidden type="file" accept=".json" onchange="restoreFile(this)"><small>Wortbild 1.1 · Alemão</small>'
+}
+async function readPack(rows,n,fresh){
+ const header=rows.find(r=>r.name==='wortbild.json');if(!header)return null;
+ const info=JSON.parse(await (await header.get()).text());
+ if(info.format!=='wortbild-1'||info.unit!==n)throw Error('Escolha a unidade correspondente ao pacote.');
+ const index=new Map(rows.map(r=>[r.name,r]));
+ let added=0,num=0;
+ for(const k of ['c','a'])for(const item of info[k]){
+  const photo=k==='c',file=item[photo?'img':'src'],row=index.get(file);
+  if(!row||!Number.isInteger(item.l)||item.l<(photo?1:0)||item.l>4||!/^\d+[.](jpg|mp3)$/.test(file))throw Error('Pacote incompleto.');
+  const field=photo?'id':'name';
+  if(!item[field]||typeof item[field]!=='string')throw Error('Identificador inválido.');
+  if(fresh[k].some(x=>x[field]===item[field]))continue;
+  let b=await row.get();let media=b.slice(0,b.size,photo?'image/jpeg':'audio/mpeg');
+  fresh[k].push(photo?{id:item.id,l:item.l,img:media,de:String(item.de),pt:String(item.pt),en:String(item.en)}:{name:item.name,l:item.l,title:String(item.title),src:media});
+  added++;num++;if($('status'))$('status').textContent='Carregando '+num+' de '+(info.c.length+info.a.length);
+ }
+ return added
+}
+function backup(){let s=JSON.stringify({wortbild:1,state});if(window.webkit?.messageHandlers?.exportData)return window.webkit.messageHandlers.exportData.postMessage(s);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='Wortbild.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function restoreFile(el){try{let v=JSON.parse(await el.files[0].text());if(typeof v.state?.lesson!=='number'||!Array.isArray(v.state?.lists?.Favoritos)||v.wortbild!==1||!v.state?.lists?.Favoritos||!Number.isInteger(v.state.unit)||v.state.unit<1||v.state.unit>20)throw Error();if(confirm('Substituir o progresso pela cópia selecionada?')){state=v.state;save();pick(state.unit)}}catch{msg('Cópia inválida.')}}
+async function entries(file){
+ if(file.size>700*1024*1024)throw Error('Arquivo maior que 700 MB.');
+ if(!/\.zip$/i.test(file.name))return [{name:file.name,get:async()=>file}];
+ const base=Math.max(0,file.size-65557),end=new DataView(await file.slice(base).arrayBuffer());let p=end.byteLength-22;
+ while(p>=0&&end.getUint32(p,true)!==0x06054b50)p--;
+ if(p<0)throw Error('ZIP inválido.');
+ const n=end.getUint16(p+10,true),off=end.getUint32(p+16,true),size=end.getUint32(p+12,true);
+ if(size>8e6||n>5000)throw Error('Divida a unidade em ZIPs menores.');
+ const view=new DataView(await file.slice(off,off+size).arrayBuffer()),u=i=>view.getUint16(i,true),v=i=>view.getUint32(i,true),out=[];let len=0;
+ for(let i=0,k=0;i<n;i++){
+  if(v(k)!==0x02014b50)throw Error('Índice ZIP inválido.');
+  let name=new TextDecoder().decode(new Uint8Array(view.buffer,k+46,u(k+28))),method=u(k+10),start=v(k+42),bytes=v(k+20),raw=v(k+24),flags=u(k+8);
+  k+=46+u(k+28)+u(k+30)+u(k+32);
+  if(/__MACOSX|(^|\/)\._/i.test(name)||(name!=='wortbild.json'&&!/[.](png|jpe?g|mp3|m4a)$/i.test(name)))continue;
+  if(flags&1||![0,8].includes(method)||raw>100e6||(len+=raw)>1.5e9)throw Error('Formato ou tamanho de ZIP não suportado.');
+  out.push({name,get:async()=>{let h=new DataView(await file.slice(start,start+30).arrayBuffer()),a=start+30+h.getUint16(26,true)+h.getUint16(28,true),b=file.slice(a,a+bytes);
+  if(method){let reader=b.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[],total=0;while(true){let r=await reader.read();if(r.done)break;if((total+=r.value.length)>raw){reader.cancel();throw Error('Tamanho inválido.')}parts.push(r.value)}b=new Blob(parts)}
+  if(b.size!==raw)throw Error('Mídia incompleta.');return b}});
+ }
+ return out.sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true}))
+}
+function lessonFor(name){let m=name.match(/(?:lesson|li[cç][aã]o)\s*0*([1-4])\b/i);return m?+m[1]:1}
+async function scaled(blob){let img=new Image(),u=URL.createObjectURL(blob);try{img.src=u;await img.decode();let scale=Math.min(1,1024/img.naturalWidth,1024/img.naturalHeight),canvas=document.createElement('canvas');canvas.width=img.naturalWidth*scale;canvas.height=img.naturalHeight*scale;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.84));canvas.width=0;if(!b)throw Error('Imagem inválida.');return b}finally{URL.revokeObjectURL(u)}}
+$('files').onchange=async e=>{
+ const fs=Array.from(e.target.files),n=state.unit;e.target.value='';if(!fs.length||pending)return;pending=true;navigator.storage?.persist?.().catch(()=>{});library();
+ const fresh={a:[...unit.a],c:[...unit.c]};let added=0;
+ try{for(const f of fs){let rows=await entries(f),i=0;let count=await readPack(rows,n,fresh);if(count!==null){added+=count;continue;}for(const r of rows){i++;let l=lessonFor(r.name),name=r.name.split('/').pop(),id=n+'-'+l+'-'+name;
+ if($('status'))$('status').textContent='Importando '+i+' de '+rows.length;
+ if(/\.(mp3|m4a)$/i.test(name)){if(fresh.a.some(t=>t.name===r.name))continue;let b=await r.get();fresh.a.push({l,name:r.name,title:name.replace(/\.[^.]+$/,''),src:b.slice(0,b.size,/mp3$/i.test(name)?'audio/mpeg':'audio/mp4')})}
+ else{if(fresh.c.some(c=>c.id===id))continue;fresh.c.push({id,l,img:await scaled(await r.get()),de:'',pt:'',en:''})}added++}}
+ if(added){await storeUnit(n,fresh);unit=fresh;state.lesson=fresh.c[0]?.l||fresh.a[0]?.l||1;trackKey='';track=0;(state.units??={})[n]=true;save()}msg(added+' arquivos adicionados.')}
+ catch(err){msg('Importação não salva. '+err.message)}finally{pending=false;if(tab===4){if(unit.c.length)openTab(0);else if(unit.a.length)openTab(1);else library()}}
+};
+let offlineStatus='Preparando o app para uso offline…';
+function offlineText(s){offlineStatus=s;if($('offline'))$('offline').textContent=s}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>offlineText('Aplicativo pronto para uso offline.')).catch(()=>offlineText('Sem cache offline. Abra pelo Safari com internet e tente novamente.'));
+}else offlineText('O modo offline precisa do site em HTTPS.');
+pick(state.unit)
+</script></html>
