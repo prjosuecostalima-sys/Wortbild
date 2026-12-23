@@ -1,4 +1,4 @@
-const key='wortbild-app-v2', files=['./','./index.html','./icon.png','./manifest.webmanifest'];
+const key='wortbild-app-v3', files=['./','./index.html','./icon.png','./manifest.webmanifest'];
 const links=files.map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(key);
