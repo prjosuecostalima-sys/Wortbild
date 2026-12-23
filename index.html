@@ -37,7 +37,7 @@ html[data-theme=dark]{color-scheme:dark;background:#101817;color:#f0f5f2}
 .import-panel{background:#f8f5ea;color:#153d32}
 </style>
 <main><header><strong>Wortbild</strong><small id="stat"></small><label class="appearance" title="Aparência"><span id="themeIcon" aria-hidden="true">☀</span><select id="themeSelect" aria-label="Aparência"><option value="auto">Sistema</option><option value="dark">Escuro</option><option value="light">Claro</option></select></label></header><div id="box"></div></main>
-<nav id="nav"></nav><dialog id="dlg"></dialog><div id="note" hidden></div><input id="files" type=file accept=".zip,.mp3,.m4a,.json,.png,.jpg,.jpeg" multiple hidden><audio id="sound" playsinline></audio>
+<nav id="nav"></nav><dialog id="dlg"></dialog><div id="note" hidden></div><input id="folders" type="file" webkitdirectory multiple hidden><input id="files" type=file accept=".zip,.mp3,.m4a,.json,.png,.jpg,.jpeg" multiple hidden><audio id="sound" playsinline></audio>
 <script>
 const DATA={c:[],a:[]}, $=s=>document.getElementById(s), audio=$('sound'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), day=()=>new Date().toLocaleDateString('sv-SE'), fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 let state={unit:1,lesson:1,idx:{},learn:{},today:{},edit:{},lists:{Favoritos:[]},rate:1,voice:.85,show:true,done:{},marks:{},pos:{},...load()}, unit=DATA,tab=0,deck=[],at=0,token=0,track=0,mode='lesson',list='Favoritos',A=null,B=null,loop=false,unitDB,url,trackKey='',pending=false,seq=false;
@@ -97,7 +97,7 @@ function player(run=false){
  <div class="row"><button id="a" onclick="markA()">Início A</button><button id="b" onclick="markB()">Fim B</button><button id="loop" onclick="cycle()">Repetir</button><button aria-label="Limpar trecho" onclick="clearAB()">✕</button></div>
  <p><small>Marque A e depois B para repetir um trecho.</small></p>
  <details><summary>Associar trecho a um cartão</summary><p><select id="cue" style="width:100%">${all().filter(c=>c.l===state.lesson).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.de||c.id)+'</option>').join('')}</select></p><button onclick="linkCue()">Salvar trecho</button></details></article></div>
- ${ts.map((v,i)=>'<button class="item '+(i===track?'on':'')+'" onclick="chooseTrack('+i+')">'+(state.done[state.unit+'-'+v.name]?'✓ ':'')+esc(v.title)+'<small>'+esc(v.name)+'</small></button>').join('')}`;
+ ${ts.map((v,i)=>'<button class="item '+(i===track?'on':'')+'" onclick="chooseTrack('+i+')">'+(state.done[state.unit+'-'+v.name]?'✓ ':'')+esc(v.title)+'<small>'+esc(v.name.split("/").pop())+'</small></button>').join('')}`;
  $('seek').oninput=e=>{audio.currentTime=+e.target.value};
  if(id!==trackKey){audio.pause();trackKey=id;if(url)URL.revokeObjectURL(url);audio.src=typeof t.src==='string'?t.src:(url=URL.createObjectURL(t.src));audio.defaultPlaybackRate=audio.playbackRate=state.rate;let mark=state.marks[id]||[];A=mark[0]??null;B=mark[1]??null;loop=false;audio.onloadedmetadata=()=>{if(!run&&state.pos[id]&&state.pos[id]<audio.duration-1)audio.currentTime=state.pos[id];tick()}}
  displayAB();tick();if(run)start()
@@ -121,13 +121,12 @@ audio.onended=()=>{if(!trackKey)return;if(loop){audio.currentTime=B==null?0:A;st
 function db(){return unitDB??=new Promise((resolve,reject)=>{let req=indexedDB.open('Wortbild',1);req.onupgradeneeded=()=>req.result.createObjectStore('units');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function storeUnit(n,v){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('units',v?'readwrite':'readonly'),s=tx.objectStore('units'),q=v?s.put(v,n):s.get(n);tx.oncomplete=()=>resolve(q.result);tx.onabort=()=>reject(tx.error)})}
 async function pick(n){if(pending)return;try{unit=await storeUnit(n)||{a:[],c:[]}}catch{unit={a:[],c:[]};msg('Este navegador não disponibilizou o banco local.')};if(state.unit!==n)state.lesson=1;state.unit=n;track=0;trackKey='';save();openTab(unit.c.length?0:unit.a.length?1:4)}
-function importButton(){return '<button class="primary" style="width:100%;padding:14px" id="import" onclick="document.getElementById(&quot;files&quot;).click()" '+(pending?'disabled':'')+'>'+(pending?'Importando…':'Importar arquivos da unidade')+'</button><p id="status" class="sub" role="status"></p>'}
 function library(){
  let n=Number(state.unit),empty=!unit.c.length&&!unit.a.length;
  $('view').innerHTML=(empty?`<article class="pad" style="margin-top:16px;background:#114c40;color:white;text-align:left;padding:22px"><img src="icon.png" alt="" width="62" style="border-radius:16px"><h1>${n===1?'Hallo, willkommen!':'Unidade '+n}</h1><p style="line-height:1.5;margin-bottom:18px">${n===1?'Adicione a Unidade 1 para estudar com fotos, traduções e áudio.':'Importe as imagens e os áudios desta unidade.'}</p><div class="import-panel" style="border-radius:14px;padding:14px"><small>iPhone · Antes de importar</small><p style="font-size:14px;margin-bottom:12px">No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra o ícone Wortbild e escolha o ZIP sem descompactar.</p>${importButton()}</div></article>`:
  '<h2>Unidade '+n+'</h2><p>'+unit.c.length+' cartões · '+unit.a.length+' áudios</p><p>'+unit.c.filter(c=>state.learn[c.id]).length+' cartões avaliados</p><section><button class="primary" onclick="openTab(0)">Estudar</button><button onclick="openTab(1)">Ouvir</button></section>'+importButton())+
  '<p class="sub">A mídia fica neste aparelho. Mantenha os ZIPs originais.</p><p id="offline" class="sub" role="status">'+offlineStatus+'</p><h2>Meu curso</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'+Array.from({length:20},(_,i)=>'<button '+(pending?'disabled':'')+' class="'+(i+1===n?'on':state.units?.[i+1]?'muted':'')+'" onclick="pick('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div>'+
- '<details><summary>Como estudar e importar</summary><p>Selecione uma unidade. Use o pacote Wortbild para carregar cartões prontos. Outros ZIPs podem conter pastas Lição 1 a 4 e faixas Lesson 1 a 4. Sem identificação, entra na lição 1. Imagens avulsas precisam de textos em Editar.</p><p>Arraste a foto para avançar. Em Áudios, marque A e B e vincule o trecho a um cartão. Para pronúncia sem internet, instale a voz alemã local. A revisão usa os cartões avaliados de cada unidade.</p><p>A cópia do progresso guarda anotações e listas, sem incluir mídias. Apagar os dados do app pode remover os arquivos.</p></details><section><button onclick="backup()">Exportar progresso</button><button onclick="document.getElementById(&quot;restore&quot;).click()">Restaurar</button></section><input id="restore" hidden type="file" accept=".json" onchange="restoreFile(this)"><small>Wortbild 1.2 · Alemão</small>'
+ '<details><summary>Como estudar e importar</summary><p>Selecione uma unidade. Use o pacote Wortbild para carregar cartões prontos. Outros ZIPs podem conter pastas Lição 1 a 4 e faixas Lesson 1 a 4. Sem identificação, vale a lição escolhida na importação. Imagens avulsas precisam de textos em Editar.</p><p>Arraste a foto para avançar. Em Áudios, marque A e B e vincule o trecho a um cartão. Para pronúncia sem internet, instale a voz alemã local. A revisão usa os cartões avaliados de cada unidade.</p><p>A cópia do progresso guarda anotações e listas, sem incluir mídias. Apagar os dados do app pode remover os arquivos.</p></details><section><button onclick="backup()">Exportar progresso</button><button onclick="document.getElementById(&quot;restore&quot;).click()">Restaurar</button></section><input id="restore" hidden type="file" accept=".json" onchange="restoreFile(this)"><small>Wortbild 1.3 · Alemão</small>'
 }
 async function readPack(rows,n,fresh){
  const header=rows.find(r=>r.name==='wortbild.json');if(!header)return null;
@@ -151,7 +150,7 @@ function backup(){let s=JSON.stringify({wortbild:1,state});if(window.webkit?.mes
 async function restoreFile(el){try{let v=JSON.parse(await el.files[0].text());if(typeof v.state?.lesson!=='number'||!Array.isArray(v.state?.lists?.Favoritos)||v.wortbild!==1||!v.state?.lists?.Favoritos||!Number.isInteger(v.state.unit)||v.state.unit<1||v.state.unit>20)throw Error();if(confirm('Substituir o progresso pela cópia selecionada?')){state=v.state;save();pick(state.unit)}}catch{msg('Cópia inválida.')}}
 async function entries(file){
  if(file.size>700*1024*1024)throw Error('Arquivo maior que 700 MB.');
- if(!/\.zip$/i.test(file.name))return [{name:file.name,get:async()=>file}];
+ if(!/\.zip$/i.test(file.name))return [{name:file.webkitRelativePath||file.name,get:async()=>file}];
  const base=Math.max(0,file.size-65557),end=new DataView(await file.slice(base).arrayBuffer());let p=end.byteLength-22;
  while(p>=0&&end.getUint32(p,true)!==0x06054b50)p--;
  if(p<0)throw Error('ZIP inválido.');
@@ -170,17 +169,75 @@ async function entries(file){
  }
  return out.sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true}))
 }
-function lessonFor(name){let m=name.match(/(?:lesson|li[cç][aã]o)\s*0*([1-4])\b/i);return m?+m[1]:1}
 async function scaled(blob){let img=new Image(),u=URL.createObjectURL(blob);try{img.src=u;await img.decode();let scale=Math.min(1,1024/img.naturalWidth,1024/img.naturalHeight),canvas=document.createElement('canvas');canvas.width=img.naturalWidth*scale;canvas.height=img.naturalHeight*scale;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.84));canvas.width=0;if(!b)throw Error('Imagem inválida.');return b}finally{URL.revokeObjectURL(u)}}
-$('files').onchange=async e=>{
- const fs=Array.from(e.target.files),n=state.unit;e.target.value='';if(!fs.length||pending)return;pending=true;navigator.storage?.persist?.().catch(()=>{});library();
- const fresh={a:[...unit.a],c:[...unit.c]};let added=0;
- try{for(const f of fs){let rows=await entries(f),i=0;let count=await readPack(rows,n,fresh);if(count!==null){added+=count;continue;}for(const r of rows){i++;let l=lessonFor(r.name),name=r.name.split('/').pop(),id=n+'-'+l+'-'+name;
- if($('status'))$('status').textContent='Importando '+i+' de '+rows.length;
- if(/\.(mp3|m4a)$/i.test(name)){if(fresh.a.some(t=>t.name===r.name))continue;let b=await r.get();fresh.a.push({l,name:r.name,title:name.replace(/\.[^.]+$/,''),src:b.slice(0,b.size,/mp3$/i.test(name)?'audio/mpeg':'audio/mp4')})}
- else{if(fresh.c.some(c=>c.id===id))continue;fresh.c.push({id,l,img:await scaled(await r.get()),de:'',pt:'',en:''})}added++}}
- if(added){await storeUnit(n,fresh);unit=fresh;state.lesson=fresh.c[0]?.l||fresh.a[0]?.l||1;trackKey='';track=0;(state.units??={})[n]=true;save()}msg(added+' arquivos adicionados.')}
- catch(err){msg('Importação não salva. '+err.message)}finally{pending=false;if(tab===4){if(unit.c.length)openTab(0);else if(unit.a.length)openTab(1);else library()}}
+function importButton(){
+ const disabled=pending?'disabled':'';
+ return `<p>Os pacotes DEU vão para as unidades correspondentes. Para fotos avulsas, escolha a unidade e a lição antes de importar.</p>
+ <label>Lição para arquivos sem identificação <select id="targetLesson" ${disabled}>${[1,2,3,4].map(l=>'<option '+(state.lesson===l?'selected':'')+'>'+l+'</option>').join('')}</select></label>
+ <section><button class="primary" id="import" onclick="$('files').click()" ${disabled}>${pending?'Importando…':'Importar ZIP ou arquivos'}</button>
+ ${'webkitdirectory' in $('folders')?'<button onclick="document.getElementById(&quot;folders&quot;).click()" '+disabled+'>Pasta</button>':''}</section>
+ <p id="status" role="status">${pending?'Mantenha o app aberto até o fim da importação.':''}</p>`
+}
+function unitFor(path,fallback){
+ const m=path.normalize('NFC').match(/(?:^|[/ _.-])(?:DEU_L\d+U|Unidade[ _-]*)(\d{1,2})(?!\d)/i);
+ if(!m)return fallback;
+ if(+m[1]<1||+m[1]>20)throw Error('Unidade fora do intervalo de 1 a 20.');
+ return +m[1]
+}
+function lessonFor(path,fallback){
+ const m=path.normalize('NFC').match(/(?:lesson|li[cç][aã]o)[ _-]*0*([1-4])(?!\d)/i);
+ return m?+m[1]:fallback
+}
+const labels={Introduction:'Introdução',Pronunciation:'Pronúncia',Vocabulary:'Vocabulário',Phrases:'Frases',Speaking:'Prática oral',Conversation:'Conversa'};
+$('folders').onchange=$('files').onchange=async e=>{
+ const files=Array.from(e.target.files),selected=state.unit,fallback=+$('targetLesson')?.value||state.lesson;
+ e.target.value='';if(!files.length||pending)return;
+ pending=true;library();navigator.storage?.persist?.().catch(()=>{});
+ const groups=new Map();
+ function add(n,item){if(!groups.has(n))groups.set(n,[]);groups.get(n).push(item)}
+ let added=0,first,firstLesson;
+ try{
+  for(const f of files){
+   if(!/\.(zip|png|jpe?g|mp3|m4a)$/i.test(f.name))continue;
+   const rows=await entries(f);
+   if(rows.some(r=>r.name==='wortbild.json')){add(selected,{pack:rows});continue}
+   for(const r of rows){
+    if(/__MACOSX|(^|\/)\._/i.test(r.name))continue;
+    const path=/\.zip$/i.test(f.name)?f.name+'/'+r.name:r.name;
+    add(unitFor(path,selected),{r,l:/Introduction\.mp3$/i.test(r.name)?0:lessonFor(path,fallback)})
+   }
+  }
+  if(!groups.size)throw Error('Selecione fotos JPG ou PNG, áudios MP3 ou M4A ou um ZIP com esses arquivos.');
+  for(const n of [...groups.keys()].sort((a,b)=>a-b)){
+   const fresh=await storeUnit(n)||{a:[],c:[]},items=groups.get(n);
+   let count=0,i=0,startLesson;
+   for(const {pack,r,l} of items){
+    if(pack){count+=await readPack(pack,n,fresh);startLesson??=fresh.c[0]?.l||1;continue}
+    const name=r.name.split('/').pop(),id=n+'-'+l+'-'+name;
+    i++;if($('status'))$('status').textContent='Unidade '+n+' · '+i+' de '+items.length+' — mantenha o app aberto.';
+    if(/\.(mp3|m4a)$/i.test(name)){
+     if(fresh.a.some(t=>t.name===r.name||t.l===l&&t.name.split('/').pop()===name))continue;
+     const b=await r.get(),title=name.replace(/\.[^.]+$/,'').replace(/^\d+ - (?:Lesson \d+ )?(\w+)$/, (s,k)=>Object.hasOwn(labels,k)?labels[k]:s);
+     fresh.a.push({l,name:r.name,title,src:b.slice(0,b.size,/mp3$/i.test(name)?'audio/mpeg':'audio/mp4')})
+    }else{
+     if(fresh.c.some(c=>c.id===id))continue;
+     fresh.c.push({id,l,img:await scaled(await r.get()),de:'',pt:'',en:''})
+    }
+    startLesson??=l||1;count++
+   }
+   if(count){
+    await storeUnit(n,fresh);
+    if(n===selected)unit=fresh;
+    (state.units??={})[n]=true;save();added+=count;
+    if(!first){first=n;firstLesson=startLesson}
+   }
+  }
+  pending=false;
+  if(first){state.unit=first;state.lesson=firstLesson||1;await pick(first)}else library();
+  msg(added?added+(added===1?' arquivo adicionado.':' arquivos adicionados.'):'Arquivos já importados.')
+ }catch(err){
+  pending=false;library();$('status').textContent=added+' arquivos salvos. '+(err.name==='QuotaExceededError'?'Libere espaço no aparelho.':err.message)+' Você pode repetir a importação.'
+ }
 };
 let offlineStatus='Preparando o app para uso offline…';
 function offlineText(s){offlineStatus=s;if($('offline'))$('offline').textContent=s}
