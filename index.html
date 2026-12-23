@@ -1,8 +1,42 @@
-<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#0e4c40"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Wortbild · Alemão</title>
-<style>
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta id="themeColor" name="theme-color" content="#0e4c40"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Wortbild · Alemão</title>
+<script>
+const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');
+let themeChoice='auto';
+function applyTheme(){
+ const dark=themeChoice==='dark'||(themeChoice==='auto'&&themeMedia.matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.getElementById('themeColor').content=dark?'#101817':'#0e4c40';
+ const icon=document.getElementById('themeIcon');
+ if(icon)icon.textContent=dark?'☾':'☀';
+}
+try{const v=localStorage.getItem('wortbild.appearance');if(['light','dark'].includes(v))themeChoice=v}catch{}
+applyTheme();
+themeMedia.addEventListener('change',applyTheme);
+</script><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#183932;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:680px;margin:auto;padding:calc(15px + env(safe-area-inset-top)) 16px 108px}header,section,.row,nav,.play{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:15px}strong{font-size:23px;letter-spacing:-1px}header strong:before{content:"";display:inline-block;margin-right:8px;width:18px;height:18px;vertical-align:-1px;border-radius:50%;background:linear-gradient(#202422 33%,#cb513b 33% 66%,#efb942 66%)}small,.sub{font-size:13px;color:#526b64;line-height:1.4}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d7dfd7;background:#fff;border-radius:12px;padding:10px;min-width:0;cursor:pointer}button,select{font-size:14px;font-weight:600;min-height:40px}button:disabled{opacity:.4}button:active{transform:scale(.97)}.on,.primary{color:white;background:#135846;border-color:#135846}button.mark{background:#ffdf9a;border-color:#f3c565;color:#573500}section>*{flex:1}section{margin:12px 0}nav{position:fixed;bottom:0;background:#fff;left:0;right:0;justify-content:center;border-top:1px solid #ddd;padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:2px;z-index:4}nav button{max-width:154px;flex:1;border:none;color:#587069;font-size:12px;padding:7px 2px}nav b{font-size:20px;display:block;margin-bottom:3px}nav .on{background:#e2efe6;color:#10513e}article{border-radius:22px;background:white;overflow:hidden;box-shadow:0 3px 16px #2444380b;border:1px solid #e6e7df;text-align:center}figure{margin:0;background:#e7e9e2;position:relative}figure img{width:100%;height:clamp(148px,30vh,335px);object-fit:contain;display:block}figure button{position:absolute;right:10px;top:10px;border-radius:50%;width:42px;font-size:20px;padding:0}h1{font:600 clamp(24px,5vw,32px)/1.16 Georgia,serif;margin:8px 0 12px;overflow-wrap:anywhere}h2{font-size:20px;margin:20px 0 8px}p{line-height:1.45;margin:6px 0}.pad{padding:14px}.row{justify-content:space-between;flex-wrap:wrap}.play{justify-content:center;margin:10px 0}.play button{flex:1}.play .primary{flex:2}progress{width:100%;height:6px;accent-color:#16735c;display:block;margin:8px 0 14px}.item{display:block;width:100%;margin:7px 0;text-align:left;padding:13px;font-size:15px}.item small{display:block}.on small{color:#ebf6ed}input[type=range]{accent-color:#135846;width:100%;padding:0}dialog{width:min(94%,470px);border:0;border-radius:18px;color:inherit}dialog::backdrop{background:#122e2866}dialog input,dialog textarea,dialog select{width:100%;margin:5px 0 12px}#note{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#183932;color:white;padding:12px 16px;border-radius:15px;z-index:10}label{font-size:14px}#box{overflow-wrap:anywhere}.tab{display:flex;gap:6px;overflow:auto}.tab>*{white-space:nowrap}#player{position:sticky;top:0;background:#f6f5ef;padding:5px 0;z-index:1}summary{cursor:pointer}details{margin:12px 0}audio{width:100%}.muted{background:#eaf1e9;border:none}#photo{touch-action:pan-y}
+
+#stat{margin-left:auto;text-align:right}
+.appearance{display:flex;align-items:center;justify-content:center;position:relative;width:40px;height:40px;flex:none;border-radius:50%;background:#e2efe6;color:#135846}
+#themeIcon{font:24px/1 Georgia,serif}
+.appearance select{position:absolute;inset:0;height:100%;width:100%;opacity:0;font-size:16px}
+.appearance:focus-within{outline:2px solid currentColor}
+html[data-theme=dark]{color-scheme:dark;background:#101817;color:#f0f5f2}
+[data-theme=dark] body,[data-theme=dark] #player{background:#101817;color:#f0f5f2}
+[data-theme=dark] article,[data-theme=dark] nav,[data-theme=dark] dialog,[data-theme=dark] .import-panel{background:#192523;color:#f0f5f2;border-color:#30433f;box-shadow:none}
+[data-theme=dark] figure{background:#0b1110}
+[data-theme=dark] :is(button,select,input,textarea){background:#223431;color:#eef6f2;border-color:#415651}
+[data-theme=dark] :is(small,.sub,nav button){color:#bacdc6}
+[data-theme=dark] nav button{background:transparent}
+[data-theme=dark] :is(.muted,.appearance,nav .on){background:#23463e;color:#adedd5}
+[data-theme=dark] :is(.primary,.on):not(nav button){background:#8fdfc2;border-color:#8fdfc2;color:#0c3027}
+[data-theme=dark] .on small{color:#173f34}
+[data-theme=dark] button.mark{background:#5b431d;border-color:#886931;color:#ffe4a5}
+[data-theme=dark] :is(progress,input[type=range]){accent-color:#8fdfc2}
+[data-theme=dark] dialog::backdrop{background:#0009}
+[data-theme=dark] #note{background:#315247;color:#fff}
+.import-panel{background:#f8f5ea;color:#153d32}
 </style>
-<main><header><strong>Wortbild</strong><small id="stat"></small></header><div id="box"></div></main>
+<main><header><strong>Wortbild</strong><small id="stat"></small><label class="appearance" title="Aparência"><span id="themeIcon" aria-hidden="true">☀</span><select id="themeSelect" aria-label="Aparência"><option value="auto">Sistema</option><option value="dark">Escuro</option><option value="light">Claro</option></select></label></header><div id="box"></div></main>
 <nav id="nav"></nav><dialog id="dlg"></dialog><div id="note" hidden></div><input id="files" type=file accept=".zip,.mp3,.m4a,.json,.png,.jpg,.jpeg" multiple hidden><audio id="sound" playsinline></audio>
 <script>
 const DATA={c:[],a:[]}, $=s=>document.getElementById(s), audio=$('sound'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), day=()=>new Date().toLocaleDateString('sv-SE'), fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -90,10 +124,10 @@ async function pick(n){if(pending)return;try{unit=await storeUnit(n)||{a:[],c:[]
 function importButton(){return '<button class="primary" style="width:100%;padding:14px" id="import" onclick="document.getElementById(&quot;files&quot;).click()" '+(pending?'disabled':'')+'>'+(pending?'Importando…':'Importar arquivos da unidade')+'</button><p id="status" class="sub" role="status"></p>'}
 function library(){
  let n=Number(state.unit),empty=!unit.c.length&&!unit.a.length;
- $('view').innerHTML=(empty?`<article class="pad" style="margin-top:16px;background:#114c40;color:white;text-align:left;padding:22px"><img src="icon.png" alt="" width="62" style="border-radius:16px"><h1>${n===1?'Hallo, willkommen!':'Unidade '+n}</h1><p style="line-height:1.5;margin-bottom:18px">${n===1?'Adicione a Unidade 1 para estudar com fotos, traduções e áudio.':'Importe as imagens e os áudios desta unidade.'}</p><div style="background:#f8f5ea;color:#153d32;border-radius:14px;padding:14px"><small>iPhone · Antes de importar</small><p style="font-size:14px;margin-bottom:12px">No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra o ícone Wortbild e escolha o ZIP sem descompactar.</p>${importButton()}</div></article>`:
+ $('view').innerHTML=(empty?`<article class="pad" style="margin-top:16px;background:#114c40;color:white;text-align:left;padding:22px"><img src="icon.png" alt="" width="62" style="border-radius:16px"><h1>${n===1?'Hallo, willkommen!':'Unidade '+n}</h1><p style="line-height:1.5;margin-bottom:18px">${n===1?'Adicione a Unidade 1 para estudar com fotos, traduções e áudio.':'Importe as imagens e os áudios desta unidade.'}</p><div class="import-panel" style="border-radius:14px;padding:14px"><small>iPhone · Antes de importar</small><p style="font-size:14px;margin-bottom:12px">No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra o ícone Wortbild e escolha o ZIP sem descompactar.</p>${importButton()}</div></article>`:
  '<h2>Unidade '+n+'</h2><p>'+unit.c.length+' cartões · '+unit.a.length+' áudios</p><p>'+unit.c.filter(c=>state.learn[c.id]).length+' cartões avaliados</p><section><button class="primary" onclick="openTab(0)">Estudar</button><button onclick="openTab(1)">Ouvir</button></section>'+importButton())+
  '<p class="sub">A mídia fica neste aparelho. Mantenha os ZIPs originais.</p><p id="offline" class="sub" role="status">'+offlineStatus+'</p><h2>Meu curso</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'+Array.from({length:20},(_,i)=>'<button '+(pending?'disabled':'')+' class="'+(i+1===n?'on':state.units?.[i+1]?'muted':'')+'" onclick="pick('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div>'+
- '<details><summary>Como estudar e importar</summary><p>Selecione uma unidade. Use o pacote Wortbild para carregar cartões prontos. Outros ZIPs podem conter pastas Lição 1 a 4 e faixas Lesson 1 a 4. Sem identificação, entra na lição 1. Imagens avulsas precisam de textos em Editar.</p><p>Arraste a foto para avançar. Em Áudios, marque A e B e vincule o trecho a um cartão. Para pronúncia sem internet, instale a voz alemã local. A revisão usa os cartões avaliados de cada unidade.</p><p>A cópia do progresso guarda anotações e listas, sem incluir mídias. Apagar os dados do app pode remover os arquivos.</p></details><section><button onclick="backup()">Exportar progresso</button><button onclick="document.getElementById(&quot;restore&quot;).click()">Restaurar</button></section><input id="restore" hidden type="file" accept=".json" onchange="restoreFile(this)"><small>Wortbild 1.1 · Alemão</small>'
+ '<details><summary>Como estudar e importar</summary><p>Selecione uma unidade. Use o pacote Wortbild para carregar cartões prontos. Outros ZIPs podem conter pastas Lição 1 a 4 e faixas Lesson 1 a 4. Sem identificação, entra na lição 1. Imagens avulsas precisam de textos em Editar.</p><p>Arraste a foto para avançar. Em Áudios, marque A e B e vincule o trecho a um cartão. Para pronúncia sem internet, instale a voz alemã local. A revisão usa os cartões avaliados de cada unidade.</p><p>A cópia do progresso guarda anotações e listas, sem incluir mídias. Apagar os dados do app pode remover os arquivos.</p></details><section><button onclick="backup()">Exportar progresso</button><button onclick="document.getElementById(&quot;restore&quot;).click()">Restaurar</button></section><input id="restore" hidden type="file" accept=".json" onchange="restoreFile(this)"><small>Wortbild 1.2 · Alemão</small>'
 }
 async function readPack(rows,n,fresh){
  const header=rows.find(r=>r.name==='wortbild.json');if(!header)return null;
@@ -153,5 +187,11 @@ function offlineText(s){offlineStatus=s;if($('offline'))$('offline').textContent
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>offlineText('Aplicativo pronto para uso offline.')).catch(()=>offlineText('Sem cache offline. Abra pelo Safari com internet e tente novamente.'));
 }else offlineText('O modo offline precisa do site em HTTPS.');
+$('themeSelect').value=themeChoice;
+$('themeSelect').onchange=e=>{
+ themeChoice=e.target.value;applyTheme();
+ try{localStorage.setItem('wortbild.appearance',themeChoice)}catch{msg('Tema aplicado apenas nesta sessão.')}
+};
+applyTheme();
 pick(state.unit)
 </script></html>
